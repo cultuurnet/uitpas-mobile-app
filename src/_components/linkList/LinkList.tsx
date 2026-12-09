@@ -24,7 +24,7 @@ const LinkList: FC<TProps> = ({ items, title, ...props }) => {
     return (
       <Styled.LinkItem key={item.label}>
         {item.href ? (
-          <Styled.LinkButton onPress={() => Linking.openURL(item.href)}>
+          <Styled.LinkButton accessibilityRole="link" onPress={() => Linking.openURL(item.href)}>
             <>
               <Icon color={item.iconColor || 'primary.600'} name={item.iconName} />
               <Styled.UnderlinedLinkText>{item.label}</Styled.UnderlinedLinkText>
@@ -32,7 +32,7 @@ const LinkList: FC<TProps> = ({ items, title, ...props }) => {
             </>
           </Styled.LinkButton>
         ) : (
-          <Styled.LinkButton onPress={item.onPress}>
+          <Styled.LinkButton accessibilityRole="button" onPress={item.onPress}>
             <>
               <Icon color={item.iconColor || 'primary.600'} name={item.iconName} />
               <Styled.LinkText color={item.labelColor || 'neutral.900'}>{item.label}</Styled.LinkText>
