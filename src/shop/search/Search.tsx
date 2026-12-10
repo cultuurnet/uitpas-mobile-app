@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 
 import { EnlargedHeader, PillButton, Reward, SafeAreaView, Typography } from '../../_components';
+import { useDebounce, useStatusAnnouncement } from '../../_hooks';
 import { TRootStackNavigationProp, TRootStackRouteProp } from '../../_routing';
 import { focusAccessibilityElement, hasOnlySupraLocalCardSystem } from '../../_utils';
 import { useGetMe } from '../../profile/_queries/useGetMe';
@@ -50,6 +51,14 @@ export const Search = ({ navigation, route }: TProps) => {
     sort,
   });
   const results = useMemo(() => searchResults?.pages?.flatMap(({ member }) => member) ?? [], [searchResults]);
+  const debouncedSearch = useDebounce(search, 500);
+  const noResultsMessage = t(
+    filters.includeAllCardSystems || isOnlySupraLocal ? 'SHOP.SEARCH.NO_RESULTS' : 'SHOP.SEARCH.NO_RESULTS_REGION',
+  );
+  // Announce only the settled, empty search so typing does not repeat the message.
+  const noResultsAnnouncement =
+    search.length > 0 && search === debouncedSearch && !isSearchLoading && results.length === 0 ? noResultsMessage : null;
+  useStatusAnnouncement(noResultsAnnouncement);
 
   const ref = useRef<FlashListRef<TReward>>(null);
   const searchInputRef = useRef<TextInputInstance>(null);
@@ -132,11 +141,7 @@ export const Search = ({ navigation, route }: TProps) => {
                 ItemSeparatorComponent={() => <Styled.RewardSeparator />}
                 ListEmptyComponent={
                   <Styled.NoContentText align="center" size="small">
-                    {t(
-                      filters.includeAllCardSystems || isOnlySupraLocal
-                        ? 'SHOP.SEARCH.NO_RESULTS'
-                        : 'SHOP.SEARCH.NO_RESULTS_REGION',
-                    )}
+                    {noResultsMessage}
                   </Styled.NoContentText>
                 }
                 ListFooterComponent={
